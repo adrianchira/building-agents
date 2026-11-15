@@ -63,6 +63,16 @@ def _as_dict(item: Any) -> Any:
     return dict(vars(item)) if hasattr(item, "__dict__") else item
 
 
+def _parse_args(arguments: str | None) -> dict:
+    """A tool call's arguments, from JSON. Broken JSON becomes an input the tool rejects, so the
+    model gets an error back and can try again, instead of the loop crashing."""
+    try:
+        args = json.loads(arguments or "{}")
+    except json.JSONDecodeError:
+        return {"_unreadable_arguments": arguments}
+    return args if isinstance(args, dict) else {"_unreadable_arguments": arguments}
+
+
 class ResponsesConversation:
     """OpenAI's Responses API. Ollama (>= 0.13.3) serves the same API locally."""
 
@@ -87,8 +97,9 @@ class ResponsesConversation:
         # everything back, including reasoning items, as plain dicts (like the context talk's 08):
         # we own the history, and it stays JSON-friendly for counting and clearing
         self.input += [_as_dict(o) for o in r.output]
-        calls = [ToolCall(i.call_id, i.name, json.loads(i.arguments or "{}"))
-                 for i in r.output if i.type == "function_call"]
+        # cut off by max_output_tokens: a half-written tool call is not a call (its JSON is broken)
+        calls = [] if r.status == "incomplete" else [ToolCall(i.call_id, i.name, _parse_args(i.arguments))
+                                                     for i in r.output if i.type == "function_call"]
         refused = any(c.type == "refusal" for i in r.output if i.type == "message" for c in i.content)
         stop = ("max_tokens" if r.status == "incomplete" else "refusal" if refused
                 else "tool_use" if calls else "end_turn")

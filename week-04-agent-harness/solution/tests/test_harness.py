@@ -286,3 +286,21 @@ def test_each_model_call_is_capped():
     client = FakeClient(reply(say("hi")))
     run(harness(client, limits=Limits(max_output_tokens=123)), "x", quiet=True)
     assert client.requests[0]["max_output_tokens"] == 123
+
+
+def test_a_reply_cut_off_mid_tool_call_ends_cleanly():
+    # the rehearsal bug: max_output_tokens cut a call off mid-JSON, and the loop crashed parsing it
+    cut = NS(type="function_call", call_id="c1", name="draft_email", arguments='{"to": "dana@n.ai", "body": "Hi Da')
+    incomplete = NS(output=[cut], status="incomplete", output_text="",
+                    usage=NS(input_tokens=100, output_tokens=4000, input_tokens_details=NS(cached_tokens=0)))
+    events = run(harness(FakeClient(incomplete)), "x", quiet=True)
+    assert events[-1].data["stop"] == "max_tokens" and "action" not in kinds(events)
+    assert life_tools.outbox() == []
+
+
+def test_broken_arguments_go_back_to_the_model_as_an_error():
+    broken = NS(type="function_call", call_id="c1", name="list_tasks", arguments="{oops")
+    client = FakeClient(reply(broken), reply(say("retried")))
+    events = run(harness(client), "x", quiet=True)
+    assert events[3].data["error"] and "_unreadable_arguments" in events[3].data["text"]
+    assert final(events) == "retried"

@@ -20,7 +20,7 @@ Every technique is built and run in the notebook first; packaging it is the home
 | `providers.py` | Week 3's, plus `add_user_message()` (steering) and a per-call `max_tokens` the harness can lower |
 | `lifedb.py` | Week 3's, plus an `outbox` table for emails |
 | `agent_core.py`, `simweek.py` | Same as week 3 (`tool()`, `execute_tool`; section 1 uses the old `run_agent` as "the car we built") |
-| `solution/harness/` | The homework's reference package (`core`, `events`, `context`, `modules/`, `doors/`, `observe`, `alex`), with 23 offline tests in `solution/tests/` (a scripted fake model, no API key) |
+| `solution/harness/` | The homework's reference package (`core`, `events`, `context`, `modules/`, `doors/`, `observe`, `alex`), with 25 offline tests in `solution/tests/` (a scripted fake model, no API key) |
 
 Run the solution's doors from `solution/`: `python -m harness.doors.remote "What's on Thursday?"` or `--triage`.
 
@@ -64,6 +64,7 @@ Model outputs vary between runs: the shape of the results is stable, the exact n
 |---|---|---|
 | After compaction the agent started the job over and looped to the turn limit: the summary began *"the original request is missing"* | Give the summariser the pinned task too: `as_text([items[0], *old])` | section 4 |
 | A model call "ran away" twice: 16,000 output tokens, up to 5 minutes, no answer. Turn/cost/time limits only check *between* steps | `Limits.max_output_tokens` (4,000) caps each reply | section 3 |
+| In rehearsal, the regression check crashed with `JSONDecodeError`: a reply hit the per-reply cap *while writing a tool call*, so the call's arguments were cut off mid-JSON | `providers.py`: a cut-off reply has no tool calls (it ends the run with `stop=max_tokens`); broken JSON in a finished reply goes back to the model as an error | all weeks' `providers.py` |
 | Parallel harnesses share one database connection: a write from one could land inside another's dry-run transaction and be rolled back with it | Every write takes `life_tools.LOCK` | `life_tools.py` |
 | One run per benchmark case flipped between "skills help" and "skills hurt" | Repeat each case 3× and report n/3 | section 7 |
 

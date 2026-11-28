@@ -17,7 +17,7 @@ To freeze it, e.g. for a recorded demo, set `LIFE_TODAY=2026-10-12` in `.env`.
 | 2 | Tools & permissions | Read and **change** the calendar and tasks through validated tools; writes need approval (with a dry-run diff) | [`week-02-tools-and-permissions/`](week-02-tools-and-permissions/) |
 | 3 | Context management | "What's on the desk?": measure the desk, sliding window, compaction, clear and offload tool output, memory, sub-agents, retrieval, what the OpenAI API does for you | [`week-03-context-management/`](week-03-context-management/) |
 | 4 | The agent harness | "What is an agent harness?": a headless engine (loop + desk + modules) that emits events; permissions with a sandbox, skills, memory; three doors: a chat you can steer, remote jobs in parallel (CLI, cron, webhook), and evals with a flight recorder | [`week-04-agent-harness/`](week-04-agent-harness/) |
-| 5 | Evals | Benchmarks, regressions and replays done properly: simulated weeks with machine-checkable rules, repeated runs, model-graded checks | *coming* |
+| 5 | Evals | "How to know your AI works": define good, 12 edge-case emails with gold labels, Alex's rules as code, precision / recall, an LLM judge calibrated on human labels (and its biases), baseline vs. A/A noise vs. one change | [`week-05-evals/`](week-05-evals/) |
 | 6 | Planning | "Plan my week around the capstone demo and the interview": time blocks, priorities, buffers, then check the plan | *coming* |
 | 7 | Retrieval & multi-agent | Search Alex's notes and history; an orchestrator with specialist agents; untrusted input and prompt injection | *coming* |
 | 8 | Capstone | Connect your **own** calendar (MCP, read-only first) and use the assistant for a real week | *coming* |
